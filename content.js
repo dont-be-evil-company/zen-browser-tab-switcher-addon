@@ -1,3 +1,9 @@
+const browser = globalThis.browser ?? globalThis.chrome;
+const isNewTabPage =
+  (location.protocol === "chrome-extension:" ||
+    location.protocol === "moz-extension:") &&
+  location.pathname.endsWith("/newtab.html");
+
 (async () => {
   const utils = await import(browser.runtime.getURL("utils.js"));
   const Logger = utils.Logger;
@@ -403,6 +409,7 @@
 
     /* Function to close omnibar - update to remove visibility listener */
     function closeOmnibar() {
+      if (isNewTabPage) return;
       const overlay = document.getElementById("zen-browser-tab-switcher");
       if (overlay) {
         overlay.remove();
@@ -430,15 +437,17 @@
     .sendMessage({ type: "getConfig" })
     .then((data) => {
       configCache = { ...configCache, ...data };
-      for (const action in utils.defaultKeys) {
+      for (const action in utils.defaultConfigKeys) {
         if (!configCache.keys[action]) {
-          configCache.keys[action] = utils.defaultKeys[action];
+          configCache.keys[action] = utils.defaultConfigKeys[action];
         }
       }
       Logger.log("Initial config loaded in content script:", configCache);
+      if (isNewTabPage) showOmnibar();
     })
     .catch((error) => {
       Logger.error("Error getting config:", error);
+      if (isNewTabPage) showOmnibar();
     });
 
   /* Listen for messages from background */

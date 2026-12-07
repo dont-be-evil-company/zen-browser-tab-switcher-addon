@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+---
+version: "3"
+
+tasks:
+  default:
+    desc: Shows all available tasks
+    cmds:
+      - task --list
+    silent: true
+  clean:
+    desc: Shows all available tasks
+    cmds:
+      - rm addon-*.zip && echo 'cleaned old zip files' || echo 'no old zip files found'
+    silent: true
+  build:
+    desc: Shows all available tasks
+    aliases:
+      - zip
+    cmds:
+      - task clean
+      - |
+        tmp=$(mktemp -d) && \
+          while IFS= read -r path; \
+            do \
+              mkdir -p "$tmp/$(dirname "$path")" && \
+              cp -a "$path" "$tmp/$path"; \
+            done < zip-contents.txt && \
+          jq '.background.page = "background.html"' manifest.json > "$tmp/manifest.json" && \
+          (cd "$tmp" && zip -r "$OLDPWD/addon-$(jq -r .version < "$OLDPWD/manifest.json").zip" .) && rm -rf "$tmp"
+    silent: true

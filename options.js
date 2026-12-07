@@ -1,5 +1,7 @@
 import { defaultConfig, defaultConfigKeys, Logger } from "./utils.js";
 
+const browser = globalThis.browser ?? globalThis.chrome;
+
 const defaultKeys = defaultConfigKeys;
 let configCache = defaultConfig;
 
@@ -67,6 +69,9 @@ const updateUI = async () => {
     document.querySelector("textarea[data-type='changeCSS']").value =
       configCache.cssOverrides;
   }
+
+  document.querySelector("input[data-action='overrideNewTab']").checked =
+    Boolean(configCache.overrideNewTab);
 };
 
 const keyToString = (keyObj) => {
@@ -80,8 +85,12 @@ const editKey = (evt) => {
     evt.target.dataset.type === "changeShortcut" &&
     evt.target.dataset.action === "openTabSwitcher"
   ) {
+    const shortcutHelpUrl =
+      new URL(browser.runtime.getURL("")).protocol === "chrome-extension:"
+        ? "chrome://extensions/shortcuts"
+        : "https://support.mozilla.org/en-US/kb/manage-extension-shortcuts-firefox";
     browser.tabs.create({
-      url: "https://support.mozilla.org/en-US/kb/manage-extension-shortcuts-firefox",
+      url: shortcutHelpUrl,
     });
     return;
   }
@@ -151,6 +160,13 @@ document
   .querySelector("textarea[data-type='changeCSS']")
   .addEventListener("change", (evt) => {
     debouncedChangeCSSOverrides(evt.target.value);
+  });
+
+document
+  .querySelector("input[data-action='overrideNewTab']")
+  .addEventListener("change", async (evt) => {
+    configCache.overrideNewTab = evt.target.checked;
+    await saveConfig(configCache);
   });
 
 document.body.addEventListener("keyup", async (evt) => {

@@ -13,6 +13,7 @@ export const defaultConfig = {
   keys: defaultConfigKeys,
   cssOverrides: "",
   matchPrecedence: ["title", "url"],
+  overrideNewTab: false,
 };
 
 export const Logger = {

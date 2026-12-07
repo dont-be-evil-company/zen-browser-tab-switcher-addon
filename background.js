@@ -1,5 +1,49 @@
 import { Logger } from "./utils.js";
 
+const browser = globalThis.browser ?? globalThis.chrome;
+
+const NEW_TAB_URLS = new Set([
+  "about:newtab",
+  "chrome://newtab/",
+  "chrome://newtab",
+  "chrome://new-tab-page/",
+  "chrome://new-tab-page",
+  "chrome-untrusted://new-tab-page/",
+  "chrome-untrusted://new-tab-page",
+]);
+
+const newTabRedirects = new Set();
+
+const isBrowserNewTabUrl = (url) => {
+  if (!url) return false;
+  return NEW_TAB_URLS.has(url.split("#")[0]);
+};
+
+const maybeOverrideNewTab = async (tabId, url) => {
+  if (!Number.isInteger(tabId) || tabId < 0 || !isBrowserNewTabUrl(url)) return;
+  if (newTabRedirects.has(tabId)) return;
+  newTabRedirects.add(tabId);
+  try {
+    const { overrideNewTab } = await browser.storage.sync.get("overrideNewTab");
+    if (!overrideNewTab) return;
+    await browser.tabs.update(tabId, {
+      url: browser.runtime.getURL("newtab.html"),
+    });
+  } catch (error) {
+    Logger.error("Error overriding new tab:", error);
+  } finally {
+    newTabRedirects.delete(tabId);
+  }
+};
+
+browser.tabs.onCreated.addListener((tab) => {
+  maybeOverrideNewTab(tab.id, tab.pendingUrl || tab.url);
+});
+
+browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  maybeOverrideNewTab(tabId, changeInfo.url || tab.url);
+});
+
 /* Listen for the command */
 browser.commands.onCommand.addListener((command) => {
   if (command === "show-zen-browner-tab-switcher-omnibar") {

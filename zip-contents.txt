@@ -5,6 +5,7 @@ background.js
 content.css
 content.js
 manifest.json
+newtab.html
 options.html
 options.js
 utils.js
