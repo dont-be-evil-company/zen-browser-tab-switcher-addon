@@ -39,10 +39,10 @@ Errors and other diagnostic notes are written to the browser’s developer conso
 
 ## Permissions
 
-- **tabs** — list, focus, and close tabs
-- **storage** — save the settings above
-- **access to all web addresses** — inject the overlay on ordinary web pages
-- **a keyboard command** — open the switcher
+- **tabs** - list, focus, and close tabs
+- **storage** - save the settings above
+- **access to all web addresses** - inject the overlay on ordinary web pages
+- **a keyboard command** - open the switcher
 
 ## Sharing
 
@@ -54,4 +54,4 @@ Updates to this policy are committed to this file.
 
 ## Contact
 
-Open an issue on this repository, or join the [Discord](https://mistweaverco.com/discord).
+Open an issue on this repository, or join the [Discord](https://the-dont-be-evil-company.com/discord).
