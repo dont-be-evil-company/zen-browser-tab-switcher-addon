@@ -44,4 +44,6 @@ Zen still needs a background page. `kimbia zip` adds that page to the package. C
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
+See [PRIVACY.md](PRIVACY.md) for how the extension handles tab data and settings.
+
 [screenshot]: screenshot.webp
